@@ -1,153 +1,667 @@
-/* Site-wide styling on top of Ignite's Bootstrap themes.
-   Colors use Bootstrap variables so light and dark themes both work. */
+/* ==========================================================================
+   Manny.Dev — warm paper, vermillion ink.
 
-/* Skip-to-content link: hidden until focused by keyboard users. */
-.skip-link {
-    position: absolute;
-    top: -100%;
-    left: 0;
-    background: var(--bs-primary);
-    color: #ffffff;
-    padding: 0.5rem 1rem;
-    z-index: 1000;
-    text-decoration: none;
-    border-radius: 0 0 0.5rem 0;
-    transition: top 0.2s ease;
+   The accent is 朱 (shu), the vermillion of the Kurono Tokyo Vermilion
+   Chronograph dial: sampled off the dial photographs at hue ~10°, saturation
+   ~80%. The neutrals are warmed to match it — the paper is off-white rather
+   than white, the ink brown-black rather than grey-black — so nothing on the
+   page fights the accent.
+
+   The system, in five rules:
+
+   1. Two voices. The sans carries content (titles, prose, summaries); the
+      mono carries the metadata layer (dates, reading time, tags, nav, footer)
+      always at --fs-sm. Metadata should read as a different register, not as
+      smaller prose.
+   2. Vermillion twice. --shu is the true dial colour and is used only where
+      it is NOT carrying small text: rules, dots, underlines, borders. No text
+      size reaches 4.5:1 against it, and nothing legible sits on top of it, so
+      --accent is a deepened vermillion that does clear AA, and that is what
+      links and filled controls use. Same colour family, two jobs.
+   3. Links look like links. A hairline underline in the link colour at rest,
+      thickening to 2px on hover — not an underline that appears from nowhere.
+      Navigation opts out: it reads as navigation from position alone.
+   4. Entries are separated, not boxed. A hairline between posts, no card
+      border and no hover lift. (To go back to cards, see ENTRY LIST below —
+      it is one block.)
+   5. Everything is a token. No rule below invents a colour, a space or a size.
+      Spacing and type are in rem off the browser default, so the whole page
+      scales with the reader's font-size setting; only hairlines stay in px,
+      which read sharper than they scale.
+
+   Ignite puts data-bs-theme="light|dark" on <html> from the OS preference,
+   so the two token blocks below are all the theme switching this site needs —
+   no toggle, no JavaScript.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Spacing scale — every gap, pad and margin references one of these */
+  --sp1: .25rem;
+  --sp2: .5rem;
+  --sp3: .75rem;
+  --sp4: 1rem;
+  --sp5: 1.5rem;
+  --sp6: 2rem;
+  --sp7: 3rem;
+
+  /* Type families — system stacks only. No web font means no download,
+     no flash of unstyled text, and nothing to go stale. */
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Type scale */
+  --fs-sm: .875rem;    /* 14px — the whole mono metadata layer */
+  --fs:    1.0625rem;  /* 17px — body, summaries, prose */
+  --fs-md: 1.25rem;    /* 20px — h3, lead */
+  --fs-lg: 1.5rem;     /* 24px — entry titles, h2 */
+  --fs-xl: 2.25rem;    /* 36px — page and article h1 */
+
+  --lh: 1.65;          /* prose */
+  --lh-tight: 1.3;     /* headings, titles */
+  --ls-caps: .1em;     /* uppercase mono labels */
+
+  --measure: 46rem;    /* the reading column — about 75 characters */
+  --r: .375rem;        /* box radius */
+  --r-sm: .1875rem;    /* inline code radius */
 }
 
-.skip-link:focus {
-    top: 0;
+/* Light — warm paper. */
+:root,
+[data-bs-theme="light"] {
+  --paper:        #FBF7F2;
+  --paper-raised: #FFFFFF;
+  --ink:          #332C25;   /* body text        12.9:1 */
+  --ink-strong:   #1A1613;   /* headings         16.9:1 */
+  --muted:        #6E6257;   /* metadata          5.6:1 */
+  --hair:         rgba(26, 22, 19, .11);
+  --hair2:        rgba(26, 22, 19, .2);
+  --code-bg:      rgba(26, 22, 19, .055);
+  --shadow:       rgba(26, 22, 19, .1);
+
+  --shu:          #E04A28;   /* the dial. Rules, dots, borders. Never small text. */
+  --accent:       #C23F20;   /* link text         4.9:1 */
+  --accent-hover: #A6331A;   /* link hover        6.3:1 */
+  --on-accent:    #FFFFFF;   /* on an --accent fill */
+  --accent-wash:  rgba(224, 74, 40, .1);
 }
 
-/* Reading column: content is centred and capped at 800px. */
+/* Dark — warm near-black, the same vermillion lifted so it still clears AA. */
+[data-bs-theme="dark"] {
+  --paper:        #181410;
+  --paper-raised: #211C17;
+  --ink:          #E3D9CC;   /* 13.1:1 */
+  --ink-strong:   #F5EDE2;   /* 15.8:1 */
+  --muted:        #9A8B7C;   /*  5.6:1 */
+  --hair:         rgba(245, 237, 226, .12);
+  --hair2:        rgba(245, 237, 226, .22);
+  --code-bg:      rgba(245, 237, 226, .07);
+  --shadow:       rgba(0, 0, 0, .5);
+
+  --shu:          #FF7E5C;
+  --accent:       #FF8A68;   /*  7.9:1 */
+  --accent-hover: #FFA488;   /*  9.5:1 */
+  --on-accent:    #21100A;
+  --accent-wash:  rgba(255, 126, 92, .14);
+}
+
+/* --------------------------------------------------------------------------
+   2. Bootstrap bridge
+
+   Ignite ships Bootstrap, so rather than fight every component this maps
+   Bootstrap's own variables onto the tokens above. Anything Ignite renders
+   that this stylesheet never names still comes out warm.
+   -------------------------------------------------------------------------- */
+
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-emphasis-color: var(--ink-strong);
+  --bs-heading-color: var(--ink-strong);
+  --bs-secondary-color: var(--muted);
+  --bs-tertiary-color: var(--muted);
+  --bs-border-color: var(--hair2);
+  --bs-border-color-translucent: var(--hair);
+  --bs-link-color: var(--accent);
+  --bs-link-hover-color: var(--accent-hover);
+  --bs-code-color: var(--accent);
+  --bs-primary: var(--accent);
+  --bs-body-font-family: var(--sans);
+  --bs-font-monospace: var(--mono);
+  --bs-body-font-size: var(--fs);
+  --bs-body-line-height: var(--lh);
+}
+
+/* Bootstrap resolves link and focus colours through *-rgb channels, which it
+   feeds to rgba(), so these must be bare "r, g, b" triples — a var() holding
+   a hex will not work here.
+
+   CAUTION: that makes them the one place in this file where a colour is
+   written twice. Change --accent or --accent-hover above and the matching
+   triple here has to change with it, or links will quietly drift away from
+   the rest of the palette. The triples are, in order: --accent,
+   --accent-hover, --accent again, --ink, --paper. */
+:root, [data-bs-theme="light"] {
+  --bs-link-color-rgb: 194, 63, 32;
+  --bs-link-hover-color-rgb: 166, 51, 26;
+  --bs-primary-rgb: 194, 63, 32;
+  --bs-body-color-rgb: 51, 44, 37;
+  --bs-body-bg-rgb: 251, 247, 242;
+}
+[data-bs-theme="dark"] {
+  --bs-link-color-rgb: 255, 138, 104;
+  --bs-link-hover-color-rgb: 255, 164, 136;
+  --bs-primary-rgb: 255, 138, 104;
+  --bs-body-color-rgb: 227, 217, 204;
+  --bs-body-bg-rgb: 24, 20, 16;
+}
+
+/* --------------------------------------------------------------------------
+   3. Base & links
+   -------------------------------------------------------------------------- */
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The reading column — content and footer share it, so the page edge never
+   moves between pages. */
 .reading-column {
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
+  max-width: var(--measure);
+  margin-left: auto;
+  margin-right: auto;
 }
 
-/* Post preview cards: thin border, gentle lift on hover. */
-.post-card {
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.5rem;
-    padding: 1.25rem 1.5rem;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+/* Rule 3: a link is underlined at rest and thickens on hover. */
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
 }
 
-.post-card:hover {
-    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
+a:hover {
+  color: var(--accent-hover);
+  text-decoration-thickness: 2px;
 }
 
-/* Card title: body text color, no underline; accent color on hover. */
+h1, h2, h3, h4 {
+  color: var(--ink-strong);
+  line-height: var(--lh-tight);
+  letter-spacing: -.01em;
+}
+
+h1 { font-size: var(--fs-xl); font-weight: 700; margin-bottom: var(--sp3); }
+h2 { font-size: var(--fs-lg); font-weight: 650; }
+h3 { font-size: var(--fs-md); font-weight: 650; }
+
+/* The page's opening line, under the h1. */
+.lead {
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible {
+  outline: 2px solid var(--shu);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* --------------------------------------------------------------------------
+   4. The metadata voice
+
+   Rule 1: everything that is *about* a post rather than *of* it goes mono at
+   one fixed size. This is what gives the page its texture.
+   -------------------------------------------------------------------------- */
+
+time,
+.post-card .ig-text-small,
+.ig-main-content > p.ig-text-small,
+.post-tags,
+.search-meta,
+.navbar-nav .nav-link,
+.navbar-brand,
+.browse-links,
+.site-footer {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Navigation
+
+   Rule 3's opt-out: the nav reads as navigation from its position, so the
+   words rest bare and reveal the rule on hover. The brand carries a vermillion
+   dot — the dial, and a full stop for "Manny.Dev".
+   -------------------------------------------------------------------------- */
+
+.navbar {
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: var(--sp6);
+  padding-top: var(--sp4);
+  padding-bottom: var(--sp4);
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp2);
+  color: var(--ink-strong);
+  font-size: var(--fs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navbar-brand::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--shu);
+  flex: none;
+}
+
+.navbar-brand:hover { color: var(--ink-strong); }
+
+.navbar-nav .nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  padding-left: var(--sp3);
+  padding-right: var(--sp3);
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--ink-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .3em;
+}
+
+/* The current page is marked with a vermillion rule under the word, not with
+   vermillion text: --shu is 3.8:1 against the paper, which is fine for a 2px
+   stroke and a clear AA failure for a 14px label (rule 2). The label itself
+   goes to the heading colour, so the marked item is the darkest word in the
+   row either way. */
+.navbar-nav .nav-link.active {
+  color: var(--ink-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--shu);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .3em;
+}
+
+.navbar-toggler {
+  border-color: var(--hair2);
+  color: var(--ink);
+  padding: var(--sp1) var(--sp2);
+}
+
+.navbar-toggler:focus { box-shadow: none; }
+
+/* --------------------------------------------------------------------------
+   6. ENTRY LIST
+
+   Rule 4: entries are separated by a hairline, not boxed. The whole card
+   treatment is this one block — to return to bordered cards with a hover
+   lift, replace it with a border, a radius, padding and a box-shadow on
+   :hover, and restore `.margin(.bottom, .medium)` in the Swift page bodies.
+   -------------------------------------------------------------------------- */
+
+/* The rule goes BETWEEN entries, never after the last one. Written as a
+   trailing border it would need cancelling on the final entry, and
+   `.post-card:last-of-type` does not do that: :last-of-type counts element
+   type, not class, so on the home page the last <div> is .browse-links and
+   the rule survives — stacking against the footer's own rule on any page
+   that ends with the list. An adjacent-sibling border has no last case. */
+.post-card { padding: var(--sp5) 0; }
+
+.post-card + .post-card { border-top: 1px solid var(--hair); }
+
+.post-card-title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  line-height: var(--lh-tight);
+}
+
+/* A title is a link, so it is ruled like one (rule 3) — but in the heading
+   colour, so the list reads as titles first and links second. */
 .post-card-title a {
-    color: var(--bs-body-color);
-    text-decoration: none;
+  color: var(--ink-strong);
+  text-decoration-color: var(--hair2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
 }
 
 .post-card-title a:hover {
-    color: var(--bs-link-hover-color);
+  color: var(--accent);
+  text-decoration-color: var(--shu);
+  text-decoration-thickness: 2px;
 }
 
-/* Plain #hashtag tags. */
-.post-tags a {
-    color: var(--bs-secondary-color);
-    text-decoration: none;
-    margin-right: 0.75rem;
+/* Date · reading time. */
+.post-card .ig-text-small {
+  color: var(--muted);
+  margin-top: var(--sp1);
 }
 
-.post-tags a:hover {
-    color: var(--bs-link-hover-color);
+/* The summary — Ignite takes it from the post's first paragraph. */
+.post-card p:not(.ig-text-small) {
+  color: var(--ink);
+  margin-bottom: var(--sp3);
 }
 
-/* Footer social icons. */
-.footer-icons a {
-    color: var(--bs-secondary-color);
-    font-size: 1.25rem;
-    margin-left: 1rem;
+/* --------------------------------------------------------------------------
+   7. Tags
+   -------------------------------------------------------------------------- */
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp1) var(--sp3);
 }
 
-.footer-icons a:hover {
-    color: var(--bs-body-color);
+.post-tags a,
+a[rel="tag"] {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  text-decoration: none;
 }
 
-.site-footer {
-    border-top: 1px solid var(--bs-border-color);
+.post-tags a:hover,
+a[rel="tag"]:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .25em;
 }
 
-/* Focus-visible styles for custom interactive elements.
-   Only the links inside a card are focusable, so only they get a ring. */
-.post-card-title a:focus-visible,
-.post-tags a:focus-visible {
-    outline: 2px solid var(--bs-primary);
-    outline-offset: 2px;
-    border-radius: 2px;
+/* One tag atom, everywhere. Ignite renders an article's OWN tags through
+   `tagLinks()` as filled Bootstrap pills (.badge.text-bg-primary), while the
+   entry list renders plain #hashtags — two treatments for one thing. The pill
+   is flattened back to the hashtag here. Bootstrap sets .text-bg-* colours
+   with !important, so these have to match it to win. */
+a[rel="tag"] .badge {
+  background: none !important;
+  color: inherit !important;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  padding: 0;
+  border-radius: 0;
+  vertical-align: baseline;
 }
 
-/* Print styles: hide navigation and footer. */
-@media print {
-    .navbar,
-    .site-footer,
-    .skip-link {
-        display: none !important;
-    }
+a[rel="tag"] .badge::before { content: "#"; }
 
-    .reading-column {
-        max-width: 100%;
-    }
+/* The byline's tag row, between the date line and the first paragraph. */
+.ig-main-content > .mb-3:has(a[rel="tag"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp1) var(--sp3);
+  margin-top: var(--sp3);
+  margin-bottom: var(--sp5) !important;
 }
 
-/* Browse-all-posts links on the home page. */
+.ig-main-content > .mb-3:has(a[rel="tag"]) a { margin-right: 0 !important; }
+
+/* --------------------------------------------------------------------------
+   8. Article prose
+   -------------------------------------------------------------------------- */
+
+.ig-main-content h2 { margin-top: var(--sp6); margin-bottom: var(--sp3); }
+.ig-main-content h3 { margin-top: var(--sp5); margin-bottom: var(--sp2); }
+.ig-main-content p  { margin-bottom: var(--sp4); }
+
+.ig-main-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  box-shadow: 0 .125rem .75rem var(--shadow);
+}
+
+/* A pull quote hung off a vermillion rule — the one place the dial colour
+   appears at any size. */
+.ig-main-content blockquote {
+  margin: var(--sp5) 0;
+  padding: var(--sp1) 0 var(--sp1) var(--sp5);
+  border-left: 3px solid var(--shu);
+  color: var(--muted);
+  font-style: normal;
+}
+
+.ig-main-content blockquote p:last-child { margin-bottom: 0; }
+
+:not(pre) > code {
+  background: var(--code-bg);
+  color: var(--accent);
+  padding: .1em .35em;
+  border-radius: var(--r-sm);
+  font-size: .9em;
+}
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  padding: var(--sp4);
+  overflow-x: auto;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+pre code { background: none; color: inherit; padding: 0; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  margin: var(--sp6) 0;
+  opacity: 1;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp5);
+}
+
+th, td {
+  text-align: left;
+  padding: var(--sp2) var(--sp3);
+  border-bottom: 1px solid var(--hair);
+}
+
+th { color: var(--ink-strong); font-weight: 650; }
+
+/* --------------------------------------------------------------------------
+   9. Home — browse links
+   -------------------------------------------------------------------------- */
+
 .browse-links {
-    display: flex;
-    gap: 1rem;
+  display: flex;
+  gap: var(--sp3);
+  margin-top: var(--sp3);
 }
 
-/* Respect users who ask for less motion: no hover lift, no transitions. */
-@media (prefers-reduced-motion: reduce) {
-    .post-card,
-    .skip-link {
-        transition: none;
-    }
-
-    .post-card:hover {
-        transform: none;
-    }
+.browse-links a {
+  color: var(--accent);
+  text-decoration: none;
+  border: 1px solid var(--hair2);
+  border-radius: var(--r);
+  padding: var(--sp2) var(--sp4);
+  transition: border-color .15s ease, background-color .15s ease;
 }
 
-/* Search page: results list and empty state. */
+.browse-links a:hover {
+  border-color: var(--shu);
+  background: var(--accent-wash);
+  color: var(--accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   9b. Filled buttons
+
+   Bootstrap's .btn-primary takes its fill from --bs-primary but keeps a
+   hardcoded white label, which is fine over the deep light-mode vermillion
+   and fails badly (2.3:1) over the lifted dark-mode one. Both halves are
+   therefore stated here: the fill is --accent, the label is --on-accent,
+   which flips to a dark brown in dark mode. Rule 2 — vermillion only carries
+   text at the deepened value, and only with a label chosen to match it.
+   -------------------------------------------------------------------------- */
+
+.btn-primary {
+  --bs-btn-color: var(--on-accent);
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--on-accent);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-color: var(--on-accent);
+  --bs-btn-active-bg: var(--accent-hover);
+  --bs-btn-active-border-color: var(--accent-hover);
+  --bs-btn-focus-shadow-rgb: 224, 74, 40;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  border-radius: var(--r);
+  padding: var(--sp2) var(--sp4);
+}
+
+/* --------------------------------------------------------------------------
+   10. Search
+   -------------------------------------------------------------------------- */
+
 .search-results ul.search-results-list {
-    list-style: none;
-    padding-left: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .search-results li {
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
+  padding: var(--sp3) 0;
+  border-bottom: 1px solid var(--hair);
 }
 
 .search-results li a {
-    color: var(--bs-body-color);
-    font-weight: 600;
-    text-decoration: none;
-    display: block;
+  color: var(--ink-strong);
+  font-weight: 650;
+  text-decoration-color: var(--hair2);
+  text-underline-offset: .18em;
+  display: block;
 }
 
 .search-results li a:hover {
-    color: var(--bs-link-hover-color);
+  color: var(--accent);
+  text-decoration-color: var(--shu);
+  text-decoration-thickness: 2px;
 }
 
 .search-meta {
-    display: block;
-    color: var(--bs-secondary-color);
-    font-size: 0.85rem;
-    margin-top: 0.25rem;
+  display: block;
+  color: var(--muted);
+  margin-top: var(--sp1);
 }
 
-.search-empty {
-    color: var(--bs-secondary-color);
+.search-empty { color: var(--muted); }
+
+input[type="search"], input[type="text"] {
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--hair2);
+  border-radius: var(--r);
+  padding: var(--sp2) var(--sp3);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+}
+
+input[type="search"]:focus, input[type="text"]:focus {
+  outline: 2px solid var(--shu);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   11. Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--hair);
+  color: var(--muted);
+}
+
+.site-footer p { color: var(--muted); margin-bottom: 0; }
+
+.site-footer a { color: var(--muted); text-decoration-color: var(--hair2); }
+.site-footer a:hover { color: var(--accent); text-decoration-color: var(--shu); }
+
+.footer-icons a {
+  color: var(--muted);
+  font-size: var(--fs-md);
+  margin-left: var(--sp4);
+  text-decoration: none;
+}
+
+.footer-icons a:hover { color: var(--shu); }
+
+/* --------------------------------------------------------------------------
+   12. Skip link
+   -------------------------------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: var(--sp2) var(--sp4);
+  z-index: 1000;
+  text-decoration: none;
+  border-radius: 0 0 var(--r) 0;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  transition: top .2s ease;
+}
+
+.skip-link:focus { top: 0; }
+
+/* --------------------------------------------------------------------------
+   13. Reduced motion & print
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link, .browse-links a { transition: none; }
+}
+
+@media print {
+  .navbar, .site-footer, .skip-link { display: none !important; }
+  .reading-column { max-width: 100%; }
+  body { background: #fff; color: #000; }
+}
+
+/* --------------------------------------------------------------------------
+   14. Narrow screens
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 36rem) {
+  :root { --fs-xl: 1.875rem; --fs-lg: 1.3125rem; }
+  .navbar { margin-bottom: var(--sp5); }
+  .post-card { padding: var(--sp4) 0; }
 }
