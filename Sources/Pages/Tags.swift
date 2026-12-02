@@ -9,7 +9,6 @@ struct Tags: TagPage {
         ForEach(tag.articles) { article in
             ArticlePreview(for: article)
                 .articlePreviewStyle(DatedPreviewStyle())
-                .margin(.bottom, .medium)
         }
     }
 }
