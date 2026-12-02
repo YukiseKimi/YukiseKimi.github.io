@@ -125,7 +125,7 @@ They check that:
 - the nav link for the current page is active (`aria-current="page"`) on home and static pages
 - the 404 page exists and renders the "Page Not Found" error
 - `sitemap.xml` and `feed.rss` are valid XML and list only published posts; `robots.txt` references the sitemap
-- the Plausible analytics snippet is present in pages
+- no page loads a third-party script
 - the search page embeds a valid JSON index of published posts
 
 Tag pages and the 404 page render no active nav link — the framework does not set

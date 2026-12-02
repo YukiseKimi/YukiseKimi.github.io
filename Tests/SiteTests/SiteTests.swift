@@ -281,12 +281,26 @@ struct SiteTests {
         #expect(text.contains("Sitemap: \(BuiltSite.domain)/sitemap.xml"))
     }
 
-    @Test("Plausible analytics snippet is present")
-    func analytics() throws {
-        for page in ["index.html", "about/index.html"] {
+    @Test("No page loads a third-party script")
+    func noThirdPartyScripts() throws {
+        // The site used to ship a Plausible snippet for a domain no Plausible
+        // account owned: every visitor fetched a script from plausible.io and
+        // nothing was ever recorded. Removing it is what this pins — not the
+        // absence of one vendor, but that every script the site loads is
+        // served from the site itself. Adding analytics back is a deliberate
+        // act that should fail here first.
+        for page in BuiltSite.htmlPages() {
             let html = try BuiltSite.read(page)
-            #expect(html.contains("plausible.io/js/script"), "\(page) has no Plausible snippet")
-            #expect(html.contains(#"data-domain="mannychau.com""#), "\(page) has no data-domain")
+            for chunk in html.components(separatedBy: "<script").dropFirst() {
+                guard let tagEnd = chunk.firstIndex(of: ">") else { continue }
+                let tag = chunk[chunk.startIndex..<tagEnd]
+                guard let srcStart = tag.range(of: "src=\"") else { continue }
+                let rest = tag[srcStart.upperBound...]
+                guard let quote = rest.firstIndex(of: "\"") else { continue }
+                let src = String(rest[rest.startIndex..<quote])
+                #expect(!src.hasPrefix("http") && !src.hasPrefix("//"),
+                        "\(page) loads a third-party script: \(src)")
+            }
         }
     }
 

@@ -8,8 +8,6 @@ struct MainLayout: Layout {
         // twitter: tags. Only site-specific additions belong here.
         Head {
             MetaLink(href: "/css/custom.css", rel: .stylesheet)
-            // Privacy-friendly analytics; no cookies, no personal data.
-            Analytics(.plausible(domain: "mannychau.com"))
         }
 
         Body {
