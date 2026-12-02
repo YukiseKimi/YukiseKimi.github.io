@@ -4,7 +4,10 @@
     {
       "name": "blog-preview",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "rsync -a --delete /Users/yukisekimi/Desktop/Renho-Federation/Build/ '/private/tmp/claude-501/-Users-yukisekimi-Desktop-Renho-Federation/7167f867-87eb-4a64-a5de-69409ea25172/scratchpad/Build/' 2>/dev/null; cd '/private/tmp/claude-501/-Users-yukisekimi-Desktop-Renho-Federation/7167f867-87eb-4a64-a5de-69409ea25172/scratchpad/Build' && exec python3 -m http.server 8124"],
+      "runtimeArgs": [
+        "-c",
+        "# macOS TCC denies this server any access to ~/Desktop — it cannot even\n# getcwd() there, so the first thing it does is leave that directory, and it\n# serves a mirror of Build/ with --directory rather than cd-ing into it.\n#\n# The mirror is NOT made here: this process cannot read the source either.\n# Refresh it from a normal shell after `swift run`:\n#   rsync -a --delete ~/Desktop/Renho-Federation/Build/ \"$TMPDIR/renho-blog-preview/\"\ncd / 2>/dev/null; DEST=\"${TMPDIR:-/tmp}/renho-blog-preview\"; mkdir -p \"$DEST\"; exec python3 -m http.server --directory \"$DEST\" 8124"
+      ],
       "port": 8124
     }
   ]
