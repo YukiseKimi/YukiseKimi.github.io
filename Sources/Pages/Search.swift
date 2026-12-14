@@ -44,7 +44,10 @@ struct Search: StaticPage {
                 "date": ISO8601DateFormatter().string(from: article.date)
             ]
         }
-        let data = (try? JSONSerialization.data(withJSONObject: posts)) ?? Data()
+        // .sortedKeys keeps the key order stable across builds (dictionary
+        // ordering is otherwise nondeterministic) so the output is byte-for-byte
+        // reproducible.
+        let data = (try? JSONSerialization.data(withJSONObject: posts, options: [.sortedKeys])) ?? Data()
         let json = String(data: data, encoding: .utf8) ?? "[]"
         return json.replacingOccurrences(of: "<", with: "\\u003c")
     }
