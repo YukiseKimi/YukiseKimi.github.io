@@ -13,6 +13,10 @@ struct Home: StaticPage {
             .font(.lead)
             .margin(.bottom, .large)
 
+        Link("GitHub", target: "https://github.com/yukisekimi")
+            .linkStyle(.button)
+            .margin(.bottom, .large)
+
         Text("Recent posts")
             .font(.title2)
 

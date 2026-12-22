@@ -10,7 +10,10 @@ struct MainLayout: Layout {
                 Link("Life", target: "/life")
                 Link("Tags", target: "/tags")
                 Link("About", target: "/about")
+                Span(themeToggle())
             }
+            .position(.stickyTop)
+            .background("var(--bs-body-bg)")
 
             content
 

@@ -1,6 +1,7 @@
 ---
 title: First 6 months in Lithuania
 date: 2026-09-01
+description: Friction points and small wins from my first half-year living in Vilnius.
 tags: moving-abroad, life, lithuania
 ---
 

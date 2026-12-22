@@ -10,5 +10,9 @@ struct About: StaticPage {
             .font(.title1)
 
         Text("Hi, I'm Manny. I write about software engineering, and about my experience moving abroad.")
+
+        Section {
+            Link("GitHub", target: "https://github.com/yukisekimi")
+        }
     }
 }

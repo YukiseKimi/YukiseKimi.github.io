@@ -27,8 +27,12 @@ struct PersonalBlog: Site {
     var layout = MainLayout()
 
     var staticPages: [any StaticPage] {
-        TechIndex()
-        LifeIndex()
+        CategoryIndex(title: "Tech", path: "/tech",
+                      tagline: "About my experience using technologies",
+                      contentType: "tech")
+        CategoryIndex(title: "Life", path: "/life",
+                      tagline: "Notes and stories from my experience moving abroad.",
+                      contentType: "life")
         About()
     }
 

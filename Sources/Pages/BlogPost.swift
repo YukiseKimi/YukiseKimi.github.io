@@ -29,6 +29,11 @@ struct BlogPost: ArticlePage {
         .font(.small)
         .foregroundStyle(.secondary)
 
+        if let badge = categoryBadge(for: article) {
+            Text(badge)
+                .margin(.top, .small)
+        }
+
         if let tagLinks = article.tagLinks() {
             Section {
                 ForEach(tagLinks) { link in

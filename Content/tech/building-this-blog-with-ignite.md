@@ -1,6 +1,7 @@
 ---
 title: Building this blog with Ignite
 date: 2026-09-01
+description: How I built a personal blog in Swift using Ignite, a SwiftUI-inspired static site generator.
 tags: swift, ignite, web
 ---
 
