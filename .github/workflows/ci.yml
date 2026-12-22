@@ -34,7 +34,12 @@ jobs:
           restore-keys: spm-${{ runner.os }}-
 
       - name: Build site
+        # Build west of UTC on purpose: post dates are midnight UTC, so a
+        # zone west of UTC renders them a day early if the build ever stops
+        # pinning the time zone.
         run: swift run
+        env:
+          TZ: America/Montreal
 
       # Also fails if a published post still contains PLACEHOLDER text.
       - name: Run tests

@@ -146,6 +146,17 @@ struct SiteTests {
         #expect(checked > 0, "No <time> elements found")
     }
 
+    @Test("Post dates show the exact date, not just the right shape")
+    func exactPostDate() throws {
+        // The format check above passes a date that is one day off — "Aug 31,
+        // 2026" has the right shape. Ignite parses post dates as midnight UTC,
+        // so a build in a time zone west of UTC used to shift them back a day.
+        // This post is dated 2026-09-01: pin the rendered text.
+        let html = try BuiltSite.read("life/first-6-months-in-lithuania/index.html")
+        let times = html.matches(of: #/<time datetime="[^"]*">([^<]*)</time>/#).map { String($0.output.1) }
+        #expect(times.first == "Sep 1, 2026", "Post shows \(times)")
+    }
+
     @Test("Home page links to both section indexes")
     func homeLinksToAllPosts() throws {
         let html = try BuiltSite.read("index.html")
