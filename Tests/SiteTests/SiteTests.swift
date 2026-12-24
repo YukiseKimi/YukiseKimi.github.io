@@ -157,6 +157,23 @@ struct SiteTests {
         #expect(times.first == "Sep 1, 2026", "Post shows \(times)")
     }
 
+    @Test("Every published post declares a date Ignite can parse")
+    func everyPostDeclaresADate() throws {
+        // Without a parseable `date:` in front matter, Ignite silently falls back
+        // to the file's creation date on the build machine — a different date on
+        // every clone. Ignite accepts "y-M-d", "y-M-d HH:mm", "y-M-d H:m",
+        // "y-M-d HH:mm:ss" and "y-M-d H:m:s", all read as GMT.
+        let pattern = #/\d{4}-\d{1,2}-\d{1,2}( \d{1,2}:\d{2}(:\d{2})?)?/#
+        for post in try BuiltSite.publishedPosts() {
+            guard let date = BuiltSite.date(in: post.text) else {
+                Issue.record("\(post.path) declares no front-matter date; Ignite would use the build machine's file date")
+                continue
+            }
+            #expect(date.wholeMatch(of: pattern) != nil,
+                    "\(post.path) has date '\(date)', which Ignite cannot parse; it would fall back to the build machine's file date")
+        }
+    }
+
     @Test("Home page links to both section indexes")
     func homeLinksToAllPosts() throws {
         let html = try BuiltSite.read("index.html")

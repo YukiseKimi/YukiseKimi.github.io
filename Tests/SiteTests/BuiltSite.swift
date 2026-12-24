@@ -119,6 +119,21 @@ enum BuiltSite {
         return true
     }
 
+    /// The front-matter `date` value, mirroring Ignite's hand-rolled parser:
+    /// a `key: value` line inside the `---` fence, whitespace-trimmed.
+    static func date(in markdown: String) -> String? {
+        let lines = markdown.split(separator: "\n", omittingEmptySubsequences: false)
+        guard lines.first?.trimmingCharacters(in: .whitespaces) == "---" else { return nil }
+        for line in lines.dropFirst() {
+            if line.trimmingCharacters(in: .whitespaces) == "---" { break }
+            let parts = line.split(separator: ":", maxSplits: 1)
+            guard parts.count == 2,
+                  parts[0].trimmingCharacters(in: .whitespaces) == "date" else { continue }
+            return parts[1].trimmingCharacters(in: .whitespaces)
+        }
+        return nil
+    }
+
     /// Tags from the front matter (comma-separated), mirroring Ignite's splitAndTrim.
     static func tags(in markdown: String) -> [String] {
         let lines = markdown.split(separator: "\n", omittingEmptySubsequences: false)

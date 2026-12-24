@@ -5,8 +5,15 @@ import Ignite
 /// Stacks vertically on narrow screens.
 struct SiteFooter: HTML {
     /// The year the site was built, so the © updates on every publish.
+    ///
+    /// Pinned to a Gregorian calendar in UTC, like the post dates: `Calendar.current`
+    /// follows the build machine's locale and time zone, so two machines building
+    /// minutes apart around New Year — or one whose default calendar is not
+    /// Gregorian — would stamp different years into every footer.
     private var year: Int {
-        Calendar.current.component(.year, from: Date())
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar.component(.year, from: Date())
     }
 
     var body: some HTML {
